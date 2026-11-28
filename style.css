@@ -382,6 +382,279 @@ body {
   max-width: 860px;
 }
 
+/* ==========================================================================
+   TOP SANTA CLAUS CHARACTER
+   ========================================================================== */
+.top-santa-container {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: santaFloat 3.5s ease-in-out infinite alternate;
+}
+
+.top-santa-container:hover {
+  transform: translateY(-8px) scale(1.06);
+}
+
+.top-santa-container.bouncing {
+  animation: santaBounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes santaFloat {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-10px); }
+}
+
+@keyframes santaBounce {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.22) rotate(-6deg); }
+  75% { transform: scale(0.92) rotate(4deg); }
+}
+
+/* Santa Speech Bubble */
+.santa-speech-bubble {
+  position: relative;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1a202c;
+  padding: 0.65rem 1.4rem;
+  border-radius: 20px;
+  font-family: var(--font-hand), var(--font-primary);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 12px rgba(255, 215, 0, 0.5);
+  border: 2px solid var(--c-gold-bright);
+  margin-bottom: 12px;
+  max-width: 280px;
+  text-align: center;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.top-santa-container:hover .santa-speech-bubble {
+  transform: scale(1.05);
+  background: #ffffff;
+}
+
+.bubble-arrow {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 9px solid var(--c-gold-bright);
+}
+
+/* Santa Avatar Assembly */
+.santa-avatar {
+  position: relative;
+  width: 125px;
+  height: 120px;
+  margin: 0 auto;
+}
+
+/* Santa Hat */
+.santa-hat {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 60px;
+  z-index: 5;
+}
+
+.hat-cone {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  width: 0;
+  height: 0;
+  border-left: 38px solid transparent;
+  border-right: 25px solid transparent;
+  border-bottom: 50px solid #d32f2f;
+  transform: rotate(-10deg);
+  border-radius: 8px;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3));
+}
+
+.hat-brim {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100px;
+  height: 20px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+  border: 1px solid #e2e8f0;
+}
+
+.hat-pompom {
+  position: absolute;
+  top: -6px;
+  right: 14px;
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+  animation: pompomSway 2s ease-in-out infinite alternate;
+}
+
+@keyframes pompomSway {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(4px) rotate(15deg); }
+}
+
+/* Santa Face */
+.santa-face {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 82px;
+  height: 75px;
+  background: #ffdbb5;
+  border-radius: 50% 50% 45% 45%;
+  box-shadow: inset 0 -3px 6px rgba(0,0,0,0.1);
+  z-index: 2;
+  overflow: visible;
+}
+
+.santa-eyes {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.santa-eyes .eye {
+  width: 8px;
+  height: 8px;
+  background: #2d3748;
+  border-radius: 50%;
+  position: relative;
+}
+
+.santa-eyes .eye::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 2.5px;
+  height: 2.5px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.santa-cheeks {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+
+.santa-cheeks .cheek {
+  width: 14px;
+  height: 9px;
+  background: #ff8a80;
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.santa-nose {
+  position: absolute;
+  top: 27px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 14px;
+  background: #e53935;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+  z-index: 4;
+}
+
+/* Santa Beard & Mustache */
+.santa-beard {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96px;
+  z-index: 3;
+}
+
+.beard-mustache {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: -6px;
+  z-index: 4;
+}
+
+.beard-mustache .m-left,
+.beard-mustache .m-right {
+  width: 32px;
+  height: 18px;
+  background: #ffffff;
+  border-radius: 50px 0 50px 50px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.beard-mustache .m-left {
+  transform: rotate(-15deg);
+  margin-right: -4px;
+}
+
+.beard-mustache .m-right {
+  transform: scaleX(-1) rotate(-15deg);
+  margin-left: -4px;
+}
+
+.beard-main {
+  width: 90px;
+  height: 55px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 0 0 50px 50px;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+}
+
+/* Waving Hand */
+.santa-hand-wave {
+  position: absolute;
+  right: -18px;
+  top: 28px;
+  font-size: 2rem;
+  z-index: 6;
+  transform-origin: bottom right;
+  animation: santaWaveHand 1.8s ease-in-out infinite alternate;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));
+}
+
+@keyframes santaWaveHand {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(24deg); }
+  100% { transform: rotate(-8deg); }
+}
+
 .badge-ribbon {
   display: inline-block;
   margin-bottom: 1.5rem;

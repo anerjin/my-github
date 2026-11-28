@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initConfettiCanvas();
   initCountdown();
   initWebAudioCarol();
+  initTopSanta();
   initInteractiveTree();
   initGiftBox();
   initWishWall();
@@ -225,6 +226,7 @@ function initCountdown() {
    4. WEB AUDIO API CAROL SYNTHESIZER
    ========================================================================== */
 let playChimeTone = () => {};
+let playSantaSound = () => {};
 
 function initWebAudioCarol() {
   let audioCtx = null;
@@ -334,6 +336,30 @@ function initWebAudioCarol() {
     osc.stop(now + 0.6);
   };
 
+  // Santa Claus "Ho-Ho-Ho" Sound Effect
+  playSantaSound = function () {
+    ensureAudioCtx();
+    const pitches = [240, 200, 165]; // Low cheerful laughs
+    pitches.forEach((freq, idx) => {
+      const startTime = audioCtx.currentTime + idx * 0.18;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0, startTime);
+      gain.gain.linearRampToValueAtTime(0.2, startTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.16);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(startTime);
+      osc.stop(startTime + 0.16);
+    });
+  };
+
   function playNextNote() {
     if (!isPlaying) return;
 
@@ -384,6 +410,57 @@ function initWebAudioCarol() {
     if (isPlaying) {
       stopMusic();
       startMusic();
+    }
+  });
+}
+
+/* ==========================================================================
+   4-1. TOP SANTA CLAUS INTERACTION
+   ========================================================================== */
+function initTopSanta() {
+  const santa = document.getElementById('top-santa');
+  const speechText = document.querySelector('#santa-speech .speech-text');
+  if (!santa || !speechText) return;
+
+  const santaQuotes = [
+    '호호호! 메리 크리스마스! 🎄<br>선물 받을 준비 되었나요?',
+    '호호호! 올 한 해 정말 착하게<br>열심히 살아왔구나! 🌟',
+    '루돌프와 함께 밤하늘을 달려<br>따뜻한 축복을 전하러 왔단다! 🦌✨',
+    '저기 아래 반짝이는 비밀 선물 상자도<br>열어보렴! 🎁',
+    '소원 트리에 너의 소중한 소원을<br>적어두면 내가 꼭 들어줄게! 💌',
+    '따뜻하고 행복한 연말 보내렴!<br>호~ 호~ 호! 🎅❤️',
+    '모두에게 평화와 사랑이 가득하기를!<br>Merry Christmas! ❄️'
+  ];
+
+  let quoteIdx = 0;
+
+  function greetSanta(e) {
+    // Sound
+    playSantaSound();
+
+    // Bounce animation
+    santa.classList.remove('bouncing');
+    void santa.offsetWidth; // Trigger reflow
+    santa.classList.add('bouncing');
+
+    // Cycle quote
+    quoteIdx = (quoteIdx + 1) % santaQuotes.length;
+    speechText.innerHTML = santaQuotes[quoteIdx];
+
+    // Confetti from Santa's location
+    const rect = santa.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    triggerConfetti(cx, cy);
+
+    showToast('🎅 산타: "호~ 호~ 호! 메리 크리스마스!"');
+  }
+
+  santa.addEventListener('click', greetSanta);
+  santa.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      greetSanta(e);
     }
   });
 }
