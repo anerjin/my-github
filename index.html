@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merry Christmas & Happy Holidays 🎄✨</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Noto+Sans+KR:wght@300;400;600;700;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Fullscreen Snow & Ambient Canvas -->
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Santa Sleigh Sky Animation -->
+  <div class="sky-sleigh" id="sky-sleigh" aria-hidden="true">
+    <div class="sleigh-silhouette">
+      <span>🦌</span><span>🦌</span><span>🦌</span><span>🛷🎅</span>
+    </div>
+  </div>
+
+  <!-- Decorative Christmas Light String (Header) -->
+  <ul class="light-string" aria-hidden="true">
+    <li></li><li></li><li></li><li></li><li></li>
+    <li></li><li></li><li></li><li></li><li></li>
+    <li></li><li></li><li></li><li></li><li></li>
+    <li></li><li></li><li></li><li></li><li></li>
+    <li></li><li></li><li></li><li></li><li></li>
+  </ul>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#hero" class="nav-logo">
+        <span class="logo-icon">🎄</span>
+        <span class="logo-text">Christmas Magic</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#countdown"><i class="fa-regular fa-clock"></i> 카운트다운</a>
+        <a href="#tree"><i class="fa-solid fa-tree"></i> 매직 트리</a>
+        <a href="#gift"><i class="fa-solid fa-gift"></i> 선물 상자</a>
+        <a href="#wishes"><i class="fa-regular fa-heart"></i> 소원 트리</a>
+        <a href="#card-maker"><i class="fa-regular fa-envelope"></i> 카드 만들기</a>
+      </nav>
+      <!-- Music Player Floating Toggle -->
+      <div class="carol-controller">
+        <button id="carol-toggle-btn" class="carol-btn" title="캐롤 음악 켜기/끄기">
+          <i class="fa-solid fa-music"></i>
+          <span id="carol-status-text">BGM 재생</span>
+        </button>
+        <select id="carol-select" class="carol-select" title="곡 선택">
+          <option value="jingle">Jingle Bells 🔔</option>
+          <option value="wish">We Wish You 🌟</option>
+          <option value="silent">Silent Night 🌙</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section id="hero" class="hero-section">
+      <div class="hero-content">
+        <div class="badge-ribbon">
+          <span>✨ 2024 - 2026 Festive Season ✨</span>
+        </div>
+        <h1 class="hero-title">
+          Merry <span class="text-glow-red">Christmas</span> &<br>
+          Happy <span class="text-glow-green">Holidays</span>
+        </h1>
+        <p class="hero-subtitle">
+          하얀 눈꽃이 흩날리는 따뜻한 크리스마스의 밤, 사랑과 기쁨이 가득한 특별한 순간으로 여러분을 초대합니다.
+        </p>
+
+        <!-- D-Day Countdown -->
+        <div id="countdown" class="countdown-card">
+          <h2 class="countdown-heading"><i class="fa-solid fa-holly-berry"></i> 크리스마스까지 남은 시간</h2>
+          <div class="timer-grid">
+            <div class="timer-box">
+              <span class="timer-num" id="days">00</span>
+              <span class="timer-unit">DAYS</span>
+            </div>
+            <div class="timer-divider">:</div>
+            <div class="timer-box">
+              <span class="timer-num" id="hours">00</span>
+              <span class="timer-unit">HOURS</span>
+            </div>
+            <div class="timer-divider">:</div>
+            <div class="timer-box">
+              <span class="timer-num" id="minutes">00</span>
+              <span class="timer-unit">MINS</span>
+            </div>
+            <div class="timer-divider">:</div>
+            <div class="timer-box">
+              <span class="timer-num" id="seconds">00</span>
+              <span class="timer-unit">SECS</span>
+            </div>
+          </div>
+          <p class="timer-subtext" id="countdown-message">설레는 크리스마스를 함께 기다려요!</p>
+        </div>
+
+        <div class="hero-cta-group">
+          <a href="#gift" class="btn btn-primary"><i class="fa-solid fa-gift"></i> 선물 열어보기</a>
+          <a href="#wishes" class="btn btn-secondary"><i class="fa-regular fa-comment-dots"></i> 소원 적기</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE TREE SECTION -->
+    <section id="tree" class="tree-section section-padding">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">INTERACTIVE</span>
+          <h2 class="section-title">반짝이는 매직 크리스마스 트리 🎄</h2>
+          <p class="section-desc">트리 조명 모드를 바꾸고, 오너먼트를 클릭해서 예쁜 징글벨 멜로디를 울려보세요!</p>
+        </div>
+
+        <div class="tree-showcase">
+          <!-- Lighting Mode Control Buttons -->
+          <div class="lighting-controls">
+            <button class="mode-btn active" data-mode="warm">
+              <span class="dot gold"></span> 웜 골드
+            </button>
+            <button class="mode-btn" data-mode="rainbow">
+              <span class="dot rainbow"></span> 레인보우
+            </button>
+            <button class="mode-btn" data-mode="pastel">
+              <span class="dot pink"></span> 로맨틱 핑크
+            </button>
+            <button class="mode-btn" data-mode="aurora">
+              <span class="dot green"></span> 오로라 그린
+            </button>
+            <button class="mode-btn" data-mode="off">
+              <span class="dot gray"></span> 전등 소등
+            </button>
+          </div>
+
+          <!-- Tree Display Container -->
+          <div class="tree-stage">
+            <div class="tree-wrapper mode-warm" id="christmas-tree">
+              <!-- Top Star -->
+              <div class="tree-star" id="tree-star" title="별을 클릭해보세요!">
+                ★
+                <div class="star-glow"></div>
+              </div>
+
+              <!-- Tree Layers -->
+              <div class="tree-layer layer-1">
+                <div class="tree-branch branch-top"></div>
+                <div class="ornaments">
+                  <button class="ornament orn-red" style="top: 45%; left: 35%;" data-sound="1" title="클릭! 🔔"></button>
+                  <button class="ornament orn-gold" style="top: 60%; left: 62%;" data-sound="2" title="클릭! ✨"></button>
+                  <button class="light-bulb" style="top: 30%; left: 50%;"></button>
+                </div>
+              </div>
+
+              <div class="tree-layer layer-2">
+                <div class="tree-branch branch-mid-upper"></div>
+                <div class="ornaments">
+                  <button class="ornament orn-blue" style="top: 35%; left: 24%;" data-sound="3" title="클릭! 🎶"></button>
+                  <button class="ornament orn-red" style="top: 55%; left: 50%;" data-sound="4" title="클릭! 🔔"></button>
+                  <button class="ornament orn-gold" style="top: 40%; left: 75%;" data-sound="5" title="클릭! ✨"></button>
+                  <button class="candy-cane" style="top: 65%; left: 33%;" title="달콤한 사탕">🍬</button>
+                  <button class="light-bulb" style="top: 45%; left: 38%;"></button>
+                  <button class="light-bulb" style="top: 25%; left: 60%;"></button>
+                </div>
+              </div>
+
+              <div class="tree-layer layer-3">
+                <div class="tree-branch branch-mid-lower"></div>
+                <div class="ornaments">
+                  <button class="ornament orn-gold" style="top: 30%; left: 16%;" data-sound="6" title="클릭! ✨"></button>
+                  <button class="ornament orn-purple" style="top: 50%; left: 36%;" data-sound="7" title="클릭! 🎵"></button>
+                  <button class="ornament orn-silver" style="top: 35%; left: 60%;" data-sound="8" title="클릭! ❄️"></button>
+                  <button class="ornament orn-red" style="top: 65%; left: 80%;" data-sound="9" title="클릭! 🔔"></button>
+                  <button class="candy-cane" style="top: 40%; left: 75%;" title="진저맨 쿠키">🍪</button>
+                  <button class="light-bulb" style="top: 60%; left: 22%;"></button>
+                  <button class="light-bulb" style="top: 45%; left: 48%;"></button>
+                  <button class="light-bulb" style="top: 65%; left: 68%;"></button>
+                </div>
+              </div>
+
+              <div class="tree-layer layer-4">
+                <div class="tree-branch branch-bottom"></div>
+                <div class="ornaments">
+                  <button class="ornament orn-red" style="top: 25%; left: 12%;" data-sound="1" title="클릭! 🔔"></button>
+                  <button class="ornament orn-gold" style="top: 55%; left: 25%;" data-sound="2" title="클릭! ✨"></button>
+                  <button class="ornament orn-blue" style="top: 35%; left: 45%;" data-sound="3" title="클릭! 🎶"></button>
+                  <button class="ornament orn-gold" style="top: 60%; left: 60%;" data-sound="4" title="클릭! ✨"></button>
+                  <button class="ornament orn-purple" style="top: 35%; left: 78%;" data-sound="5" title="클릭! 🎵"></button>
+                  <button class="ornament orn-silver" style="top: 58%; left: 88%;" data-sound="6" title="클릭! ❄️"></button>
+                  <button class="candy-cane" style="top: 45%; left: 33%;" title="사탕 지팡이">🍭</button>
+                  <button class="candy-cane" style="top: 52%; left: 68%;" title="선물 방울">🎁</button>
+                  <button class="light-bulb" style="top: 50%; left: 18%;"></button>
+                  <button class="light-bulb" style="top: 30%; left: 35%;"></button>
+                  <button class="light-bulb" style="top: 60%; left: 42%;"></button>
+                  <button class="light-bulb" style="top: 25%; left: 70%;"></button>
+                  <button class="light-bulb" style="top: 55%; left: 80%;"></button>
+                </div>
+              </div>
+
+              <!-- Trunk & Base -->
+              <div class="tree-trunk"></div>
+              <div class="tree-skirt">
+                <div class="skirt-pattern">❄ ❄ ❄ ❄ ❄</div>
+              </div>
+
+              <!-- Surrounding Mini Gift Boxes -->
+              <div class="stage-gifts">
+                <span class="mini-gift red" title="작은 선물">🎁</span>
+                <span class="mini-gift gold" title="황금 선물">🎁</span>
+                <span class="mini-gift green" title="초록 선물">🎁</span>
+              </div>
+            </div>
+          </div>
+          <p class="tree-hint"><i class="fa-solid fa-wand-magic-sparkles"></i> 팁: 반짝이는 오너먼트 방울과 꼭대기 별을 직접 클릭해보세요!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECRET GIFT BOX SECTION -->
+    <section id="gift" class="gift-section section-padding">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">LUCKY GIFT</span>
+          <h2 class="section-title">비밀 크리스마스 선물 상자 🎁</h2>
+          <p class="section-desc">산타 할아버지가 두고 간 상자 속에 특별한 행운과 따뜻한 메시지가 담겨있습니다.</p>
+        </div>
+
+        <div class="gift-unboxing-area">
+          <div class="gift-box-wrapper" id="gift-box" role="button" tabindex="0" aria-label="선물 상자 열기">
+            <!-- 3D Gift Box Component -->
+            <div class="gift-box-3d">
+              <div class="box-lid">
+                <div class="lid-ribbon-h"></div>
+                <div class="lid-ribbon-v"></div>
+                <div class="lid-bow">
+                  <div class="bow-left"></div>
+                  <div class="bow-right"></div>
+                  <div class="bow-center"></div>
+                </div>
+              </div>
+              <div class="box-body">
+                <div class="body-ribbon-h"></div>
+                <div class="body-ribbon-v"></div>
+              </div>
+            </div>
+            <div class="gift-sparkles" aria-hidden="true">
+              <span>✨</span><span>⭐</span><span>✨</span>
+            </div>
+          </div>
+          <p class="gift-instruction" id="gift-prompt">
+            <i class="fa-solid fa-hand-pointer animate-bounce"></i> 상자를 클릭해서 선물을 열어보세요!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gift Reveal Modal -->
+    <div class="modal-overlay" id="gift-modal" aria-hidden="true">
+      <div class="modal-card">
+        <button class="modal-close" id="modal-close-btn" aria-label="닫기">&times;</button>
+        <div class="modal-badge">SPECIAL HOLIDAY FORTUNE</div>
+        <div class="modal-icon" id="fortune-icon">🌟</div>
+        <h3 class="modal-title" id="fortune-title">따뜻한 축복이 찾아옵니다!</h3>
+        <p class="modal-message" id="fortune-text">
+          당신의 올 한 해는 그 자체로 눈부셨어요. 이번 크리스마스에는 마법 같은 행운과 행복이 가득할 거예요!
+        </p>
+        <div class="fortune-coupon" id="fortune-coupon">
+          <span class="coupon-label">2024-2026 홀리데이 쿠폰</span>
+          <span class="coupon-val">✨ 무제한 행복 & 기쁨 보증권 ✨</span>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="open-another-gift">
+            <i class="fa-solid fa-rotate-right"></i> 다른 선물 뽑기
+          </button>
+          <button class="btn btn-secondary" id="copy-fortune-btn">
+            <i class="fa-regular fa-copy"></i> 메시지 복사
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WISHES & MESSAGE WALL SECTION -->
+    <section id="wishes" class="wishes-section section-padding">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">COMMUNITY WISHES</span>
+          <h2 class="section-title">모두의 소원 트리 & 메시지 벽 💌</h2>
+          <p class="section-desc">소중한 사람에게 전하고 싶은 마음이나 이루고 싶은 소원을 남겨보세요.</p>
+        </div>
+
+        <div class="wishes-layout">
+          <!-- Wish Writing Form -->
+          <div class="wish-form-card">
+            <h3><i class="fa-solid fa-pen-fancy"></i> 소원 카드 남기기</h3>
+            <form id="wish-form">
+              <div class="form-group">
+                <label for="wish-author">작성자 닉네임</label>
+                <input type="text" id="wish-author" placeholder="예: 루돌프, 눈사람" maxlength="20" required>
+              </div>
+
+              <div class="form-group">
+                <label for="wish-content">소원 / 축하 메시지</label>
+                <textarea id="wish-content" rows="4" placeholder="따뜻한 마음이 담긴 소원을 적어보세요..." maxlength="140" required></textarea>
+                <div class="char-count"><span id="char-current">0</span> / 140자</div>
+              </div>
+
+              <div class="form-group">
+                <label>카드 테마</label>
+                <div class="theme-selector">
+                  <label class="theme-opt">
+                    <input type="radio" name="card-theme" value="theme-red" checked>
+                    <span class="theme-chip red">크림슨 레드</span>
+                  </label>
+                  <label class="theme-opt">
+                    <input type="radio" name="card-theme" value="theme-green">
+                    <span class="theme-chip green">에메랄드 그린</span>
+                  </label>
+                  <label class="theme-opt">
+                    <input type="radio" name="card-theme" value="theme-gold">
+                    <span class="theme-chip gold">샴페인 골드</span>
+                  </label>
+                  <label class="theme-opt">
+                    <input type="radio" name="card-theme" value="theme-frost">
+                    <span class="theme-chip frost">프로스트 블루</span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-envelope-open-text"></i> 소원 카드 트리에 걸기
+              </button>
+            </form>
+          </div>
+
+          <!-- Wish Cards Display Board -->
+          <div class="wish-board-wrapper">
+            <div class="board-header">
+              <h3><i class="fa-regular fa-comments"></i> 등록된 소원 카드들 (<span id="wish-count">0</span>)</h3>
+              <button id="clear-custom-wishes" class="btn-text-subtle" title="내가 쓴 카드 초기화">
+                <i class="fa-regular fa-trash-can"></i> 내 카드 비우기
+              </button>
+            </div>
+            <div class="wish-grid" id="wish-grid">
+              <!-- Dynamically populated cards will be placed here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOM CHRISTMAS CARD MAKER SECTION -->
+    <section id="card-maker" class="card-maker-section section-padding">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">CARD CREATOR</span>
+          <h2 class="section-title">나만의 크리스마스 엽서 만들기 🎨</h2>
+          <p class="section-desc">소중한 친구나 가족에게 보낼 나만의 예쁜 디지털 크리스마스 카드를 디자인하세요.</p>
+        </div>
+
+        <div class="card-maker-layout">
+          <!-- Editor Inputs -->
+          <div class="maker-controls">
+            <div class="form-group">
+              <label for="card-to">받는 사람 (To)</label>
+              <input type="text" id="card-to" value="사랑하는 가족 & 친구들에게" maxlength="30">
+            </div>
+            <div class="form-group">
+              <label for="card-msg">보내는 마음 (Message)</label>
+              <textarea id="card-msg" rows="4" maxlength="200">올 한 해도 함께여서 정말 고마웠어요. 이번 성탄절에는 따스한 온기와 웃음만이 가득하길 소망합니다. 메리 크리스마스!</textarea>
+            </div>
+            <div class="form-group">
+              <label for="card-from">보내는 사람 (From)</label>
+              <input type="text" id="card-from" value="산타의 작은 친구 올림" maxlength="30">
+            </div>
+
+            <div class="form-group">
+              <label>카드 배경 스타일</label>
+              <div class="preset-buttons">
+                <button class="preset-btn active" data-preset="velvet-red">루비 레드</button>
+                <button class="preset-btn" data-preset="pine-green">윈터 포레스트</button>
+                <button class="preset-btn" data-preset="midnight-gold">미드나잇 골드</button>
+                <button class="preset-btn" data-preset="snow-white">스노우 화이트</button>
+              </div>
+            </div>
+
+            <div class="maker-actions">
+              <button id="copy-card-text" class="btn btn-secondary">
+                <i class="fa-regular fa-clipboard"></i> 텍스트 복사하기
+              </button>
+              <button id="print-card-btn" class="btn btn-primary">
+                <i class="fa-solid fa-print"></i> 카드 인쇄 / PDF 저장
+              </button>
+            </div>
+          </div>
+
+          <!-- Realtime Card Preview -->
+          <div class="maker-preview-wrap">
+            <div class="postcard velvet-red" id="postcard-preview">
+              <div class="card-inner-border">
+                <div class="card-ornament-top">✨ ❄️ 🎄 ❄️ ✨</div>
+                <div class="card-heading">Merry Christmas</div>
+                <div class="card-to-display" id="preview-to">To. 사랑하는 가족 & 친구들에게</div>
+                <p class="card-msg-display" id="preview-msg">
+                  올 한 해도 함께여서 정말 고마웠어요. 이번 성탄절에는 따스한 온기와 웃음만이 가득하길 소망합니다. 메리 크리스마스!
+                </p>
+                <div class="card-from-display" id="preview-from">From. 산타의 작은 친구 올림</div>
+                <div class="card-stamp">
+                  <span class="stamp-icon">🦌</span>
+                  <span class="stamp-text">NORTH POLE<br>POST</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-snow-drift"></div>
+    <div class="container footer-content">
+      <div class="footer-logo">
+        <span class="f-icon">⛄</span>
+        <span class="f-text">Christmas Joy & Peace</span>
+      </div>
+      <p class="footer-message">
+        "크리스마스는 날짜가 아니라 마음의 상태입니다. 평화와 따스한 온기가 언제나 여러분 곁에 머물기를 기원합니다."
+      </p>
+      <div class="footer-icons">
+        <span>🎁</span><span>🎄</span><span>🔔</span><span>🦌</span><span>✨</span>
+      </div>
+      <p class="copyright">
+        &copy; 2024-2026 Christmas Magic Special Edition. Crafted with ❤️ and festive joy.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>

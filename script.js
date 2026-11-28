@@ -1,0 +1,757 @@
+/**
+ * Christmas Magic - One-Page Interactive Scripts
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  initSnowCanvas();
+  initConfettiCanvas();
+  initCountdown();
+  initWebAudioCarol();
+  initInteractiveTree();
+  initGiftBox();
+  initWishWall();
+  initCardMaker();
+});
+
+/* ==========================================================================
+   1. SNOWFALL CANVAS ANIMATION
+   ========================================================================== */
+function initSnowCanvas() {
+  const canvas = document.getElementById('snow-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  let width = (canvas.width = window.innerWidth);
+  let height = (canvas.height = window.innerHeight);
+
+  const snowflakeCount = Math.min(160, Math.floor((width * height) / 9000));
+  const snowflakes = [];
+  let mouseX = width / 2;
+  let wind = 0;
+
+  class Snowflake {
+    constructor() {
+      this.reset(true);
+    }
+
+    reset(initial = false) {
+      this.x = Math.random() * width;
+      this.y = initial ? Math.random() * height : -10;
+      this.radius = Math.random() * 2.8 + 0.8;
+      this.speed = Math.random() * 1.5 + 0.8;
+      this.opacity = Math.random() * 0.7 + 0.3;
+      this.sway = Math.random() * 0.02 + 0.01;
+      this.swayOffset = Math.random() * Math.PI * 2;
+    }
+
+    update() {
+      this.swayOffset += this.sway;
+      this.x += Math.sin(this.swayOffset) * 0.8 + wind;
+      this.y += this.speed;
+
+      if (this.y > height + 10 || this.x < -20 || this.x > width + 20) {
+        this.reset();
+      }
+    }
+
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+      ctx.shadowBlur = this.radius > 2 ? 6 : 0;
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < snowflakeCount; i++) {
+    snowflakes.push(new Snowflake());
+  }
+
+  window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    const centerOffset = (mouseX - width / 2) / (width / 2);
+    wind = centerOffset * 0.6;
+  });
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+    for (let i = 0; i < snowflakes.length; i++) {
+      snowflakes[i].update();
+      snowflakes[i].draw();
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+/* ==========================================================================
+   2. CONFETTI CANNON SYSTEM
+   ========================================================================== */
+let triggerConfetti = () => {};
+
+function initConfettiCanvas() {
+  const canvas = document.getElementById('confetti-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  let width = (canvas.width = window.innerWidth);
+  let height = (canvas.height = window.innerHeight);
+
+  window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+
+  let particles = [];
+  const colors = ['#ff5252', '#ffd700', '#69f0ae', '#40c4ff', '#ff4081', '#ffffff'];
+
+  class ConfettiParticle {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      const angle = Math.random() * Math.PI * 2;
+      const velocity = Math.random() * 12 + 4;
+      this.vx = Math.cos(angle) * velocity;
+      this.vy = Math.sin(angle) * velocity - 4;
+      this.gravity = 0.35;
+      this.size = Math.random() * 10 + 6;
+      this.color = colors[Math.floor(Math.random() * colors.length)];
+      this.rotation = Math.random() * 360;
+      this.rotationSpeed = (Math.random() - 0.5) * 12;
+      this.opacity = 1;
+      this.decay = Math.random() * 0.015 + 0.01;
+    }
+
+    update() {
+      this.vx *= 0.98;
+      this.vy += this.gravity;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.rotation += this.rotationSpeed;
+      this.opacity -= this.decay;
+    }
+
+    draw() {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate((this.rotation * Math.PI) / 180);
+      ctx.fillStyle = this.color;
+      ctx.globalAlpha = Math.max(0, this.opacity);
+      ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size * 0.6);
+      ctx.restore();
+    }
+  }
+
+  triggerConfetti = function (sourceX, sourceY) {
+    const x = sourceX || width / 2;
+    const y = sourceY || height / 2;
+    for (let i = 0; i < 90; i++) {
+      particles.push(new ConfettiParticle(x, y));
+    }
+  };
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      particles[i].update();
+      particles[i].draw();
+      if (particles[i].opacity <= 0) {
+        particles.splice(i, 1);
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+/* ==========================================================================
+   3. CHRISTMAS D-DAY COUNTDOWN
+   ========================================================================== */
+function initCountdown() {
+  const daysEl = document.getElementById('days');
+  const hoursEl = document.getElementById('hours');
+  const minutesEl = document.getElementById('minutes');
+  const secondsEl = document.getElementById('seconds');
+  const msgEl = document.getElementById('countdown-message');
+
+  function updateTimer() {
+    const now = new Date();
+    const currentYear = now.getFullYear();
+
+    // Target: December 25 of this year
+    let target = new Date(currentYear, 11, 25, 0, 0, 0);
+
+    // If Christmas of this year has already passed, set to next year
+    if (now.getTime() > target.getTime() + 24 * 60 * 60 * 1000) {
+      target = new Date(currentYear + 1, 11, 25, 0, 0, 0);
+    }
+
+    const diff = target.getTime() - now.getTime();
+
+    if (diff <= 0 && diff > -24 * 60 * 60 * 1000) {
+      // It's Christmas Day!
+      daysEl.textContent = '00';
+      hoursEl.textContent = '00';
+      minutesEl.textContent = '00';
+      secondsEl.textContent = '00';
+      msgEl.textContent = '🎉 오늘은 바로 행복 가득한 크리스마스 당일입니다! Merry Christmas! 🎄';
+      return;
+    }
+
+    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+    daysEl.textContent = String(d).padStart(2, '0');
+    hoursEl.textContent = String(h).padStart(2, '0');
+    minutesEl.textContent = String(m).padStart(2, '0');
+    secondsEl.textContent = String(s).padStart(2, '0');
+
+    msgEl.textContent = `설레는 성탄절까지 앞으로 ${d}일 남았습니다. 소중한 사람들과 함께하세요!`;
+  }
+
+  updateTimer();
+  setInterval(updateTimer, 1000);
+}
+
+/* ==========================================================================
+   4. WEB AUDIO API CAROL SYNTHESIZER
+   ========================================================================== */
+let playChimeTone = () => {};
+
+function initWebAudioCarol() {
+  let audioCtx = null;
+  let isPlaying = false;
+  let currentTimeout = null;
+  let noteIndex = 0;
+
+  const toggleBtn = document.getElementById('carol-toggle-btn');
+  const statusText = document.getElementById('carol-status-text');
+  const songSelect = document.getElementById('carol-select');
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  // Musical note frequency mapping
+  const notes = {
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+    C6: 1046.50, REST: 0
+  };
+
+  // Melodies: [note, duration in seconds]
+  const songs = {
+    jingle: [
+      ['E5', 0.25], ['E5', 0.25], ['E5', 0.5],
+      ['E5', 0.25], ['E5', 0.25], ['E5', 0.5],
+      ['E5', 0.25], ['G5', 0.25], ['C5', 0.35], ['D5', 0.15], ['E5', 0.8],
+      ['F5', 0.25], ['F5', 0.25], ['F5', 0.35], ['F5', 0.15],
+      ['F5', 0.25], ['E5', 0.25], ['E5', 0.25], ['E5', 0.15], ['E5', 0.15],
+      ['E5', 0.25], ['D5', 0.25], ['D5', 0.25], ['E5', 0.25], ['D5', 0.5], ['G5', 0.5],
+      ['E5', 0.25], ['E5', 0.25], ['E5', 0.5],
+      ['E5', 0.25], ['E5', 0.25], ['E5', 0.5],
+      ['E5', 0.25], ['G5', 0.25], ['C5', 0.35], ['D5', 0.15], ['E5', 0.8],
+      ['F5', 0.25], ['F5', 0.25], ['F5', 0.35], ['F5', 0.15],
+      ['F5', 0.25], ['E5', 0.25], ['E5', 0.25], ['E5', 0.15], ['E5', 0.15],
+      ['G5', 0.25], ['G5', 0.25], ['F5', 0.25], ['D5', 0.25], ['C5', 0.8],
+      ['REST', 0.8]
+    ],
+    wish: [
+      ['D4', 0.3], ['G4', 0.3], ['G4', 0.15], ['A4', 0.15], ['G4', 0.15], ['F4', 0.15], ['E4', 0.3], ['E4', 0.3],
+      ['E4', 0.3], ['A4', 0.3], ['A4', 0.15], ['B4', 0.15], ['A4', 0.15], ['G4', 0.15], ['F4', 0.3], ['D4', 0.3],
+      ['D4', 0.3], ['B4', 0.3], ['B4', 0.15], ['C5', 0.15], ['B4', 0.15], ['A4', 0.15], ['G4', 0.3], ['E4', 0.3],
+      ['D4', 0.15], ['D4', 0.15], ['E4', 0.3], ['A4', 0.3], ['F4', 0.3], ['G4', 0.6],
+      ['REST', 0.8]
+    ],
+    silent: [
+      ['G4', 0.45], ['A4', 0.15], ['G4', 0.3], ['E4', 0.6],
+      ['G4', 0.45], ['A4', 0.15], ['G4', 0.3], ['E4', 0.6],
+      ['D5', 0.4], ['D5', 0.2], ['B4', 0.6],
+      ['C5', 0.4], ['C5', 0.2], ['G4', 0.6],
+      ['A4', 0.4], ['A4', 0.2], ['C5', 0.3], ['B4', 0.15], ['A4', 0.15],
+      ['G4', 0.45], ['A4', 0.15], ['G4', 0.3], ['E4', 0.6],
+      ['REST', 0.8]
+    ]
+  };
+
+  // Play a single bell / music-box note
+  function playNote(freq, duration) {
+    if (!audioCtx || freq === 0) return;
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    // Celesta / Bell sound: sine wave + pleasant decay envelope
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+    const now = audioCtx.currentTime;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.2, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  // Interactive chime effect for clicking ornaments/star
+  playChimeTone = function (scale = 1) {
+    ensureAudioCtx();
+    const chimeFrequencies = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+    const freq = chimeFrequencies[(scale - 1) % chimeFrequencies.length] || 659.25;
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+    const now = audioCtx.currentTime;
+    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.6);
+  };
+
+  function playNextNote() {
+    if (!isPlaying) return;
+
+    const currentSongKey = songSelect.value;
+    const song = songs[currentSongKey] || songs.jingle;
+
+    if (noteIndex >= song.length) {
+      noteIndex = 0;
+    }
+
+    const [noteName, duration] = song[noteIndex];
+    const freq = notes[noteName] || 0;
+
+    playNote(freq, duration * 0.95);
+    noteIndex++;
+
+    currentTimeout = setTimeout(playNextNote, duration * 1000);
+  }
+
+  function startMusic() {
+    ensureAudioCtx();
+    isPlaying = true;
+    toggleBtn.classList.add('playing');
+    statusText.textContent = '음악 정지';
+    noteIndex = 0;
+    playNextNote();
+  }
+
+  function stopMusic() {
+    isPlaying = false;
+    toggleBtn.classList.remove('playing');
+    statusText.textContent = 'BGM 재생';
+    if (currentTimeout) {
+      clearTimeout(currentTimeout);
+      currentTimeout = null;
+    }
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    if (isPlaying) {
+      stopMusic();
+    } else {
+      startMusic();
+    }
+  });
+
+  songSelect.addEventListener('change', () => {
+    if (isPlaying) {
+      stopMusic();
+      startMusic();
+    }
+  });
+}
+
+/* ==========================================================================
+   5. INTERACTIVE CHRISTMAS TREE
+   ========================================================================== */
+function initInteractiveTree() {
+  const tree = document.getElementById('christmas-tree');
+  const modeButtons = document.querySelectorAll('.mode-btn');
+  const ornaments = document.querySelectorAll('.ornament, .candy-cane');
+  const star = document.getElementById('tree-star');
+
+  // Mode Switching
+  modeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      modeButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const mode = btn.dataset.mode;
+      tree.className = `tree-wrapper mode-${mode}`;
+      showToast(`트리 조명이 [${btn.textContent.trim()}] 모드로 변경되었습니다! ✨`);
+    });
+  });
+
+  // Ornament Clicks
+  ornaments.forEach((orn, idx) => {
+    orn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const soundId = parseInt(orn.dataset.sound || ((idx % 7) + 1), 10);
+      playChimeTone(soundId);
+
+      // Animation bounce
+      orn.style.transform = 'scale(1.5) rotate(20deg)';
+      setTimeout(() => {
+        orn.style.transform = '';
+      }, 250);
+
+      // Micro sparkle effect
+      triggerConfetti(e.clientX, e.clientY);
+    });
+  });
+
+  // Star Click
+  if (star) {
+    star.addEventListener('click', (e) => {
+      playChimeTone(8);
+      star.style.transform = 'translateX(-50%) scale(1.4) rotate(72deg)';
+      triggerConfetti(e.clientX, e.clientY);
+      showToast('🌟 가장 높이 빛나는 별처럼 당신의 앞날도 환하게 빛날 거예요!');
+      setTimeout(() => {
+        star.style.transform = '';
+      }, 400);
+    });
+  }
+}
+
+/* ==========================================================================
+   6. SECRET GIFT BOX & LUCKY FORTUNE
+   ========================================================================== */
+function initGiftBox() {
+  const giftBox = document.getElementById('gift-box');
+  const modal = document.getElementById('gift-modal');
+  const closeBtn = document.getElementById('modal-close-btn');
+  const anotherBtn = document.getElementById('open-another-gift');
+  const copyBtn = document.getElementById('copy-fortune-btn');
+
+  const fortuneIcon = document.getElementById('fortune-icon');
+  const fortuneTitle = document.getElementById('fortune-title');
+  const fortuneText = document.getElementById('fortune-text');
+  const fortuneCoupon = document.querySelector('#fortune-coupon .coupon-val');
+
+  const fortunes = [
+    {
+      icon: '🌟',
+      title: '눈부신 꿈이 이루어지는 크리스마스!',
+      text: '올 한 해 흘린 땀방울과 노력은 헛되지 않았습니다. 다가오는 새해에는 상상 이상의 결실과 눈부신 성공이 함께할 거예요.',
+      coupon: '✨ 2026 기적의 성장 & 대박 티켓 ✨'
+    },
+    {
+      icon: '☕',
+      title: '포근하고 따스한 온기의 힐링!',
+      text: '지친 일상은 잠시 내려놓고, 좋아하는 캐롤과 따뜻한 핫초코 한 잔으로 마음을 든든하게 채워보세요. 당신은 푹 쉴 자격이 충분합니다.',
+      coupon: '🛋️ 달콤한 휴식과 안락함 무료 이용권 🛋️'
+    },
+    {
+      icon: '🎁',
+      title: '뜻밖의 서프라이즈 선물이 찾아옵니다!',
+      text: '생각지도 못했던 반가운 소식이나 소중한 인연으로부터 마음을 울리는 감동적인 선물이 도착할 예정입니다.',
+      coupon: '🎉 특별한 깜짝 감동 & 행운 쿠폰 🎉'
+    },
+    {
+      icon: '❤️',
+      title: '사랑하는 사람들과의 웃음꽃 만발!',
+      text: '곁에 있는 가족, 친구, 연인과 함께 나누는 다정한 눈빛 하나가 세상에서 가장 큰 축복입니다. 서로에게 따뜻한 말을 건네보세요.',
+      coupon: '🫂 끝없는 사랑과 행복 충전 바우처 🫂'
+    },
+    {
+      icon: '🍀',
+      title: '모든 일이 술술 풀리는 럭키 매직!',
+      text: '고민하고 있던 문제가 마법처럼 명쾌하게 해결되고, 원하는 방향으로 운명처럼 길이 열릴 것입니다. 용기를 내세요!',
+      coupon: '🌈 만사형통 & 슈퍼 럭키 마법권 🌈'
+    },
+    {
+      icon: '⛄',
+      title: '동심 가득한 순수와 설렘의 시간!',
+      text: '어린 시절 눈사람을 만들던 그 순수한 두근거림을 떠올려보세요. 당신의 내면에는 여전히 세상을 반짝이게 만드는 힘이 있습니다.',
+      coupon: '❄️ 순수한 미소와 행복 무한 리필권 ❄️'
+    }
+  ];
+
+  function openGift(e) {
+    giftBox.classList.add('opened');
+    playChimeTone(6);
+
+    const rect = giftBox.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    triggerConfetti(cx, cy);
+
+    // Pick random fortune
+    const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+    fortuneIcon.textContent = randomFortune.icon;
+    fortuneTitle.textContent = randomFortune.title;
+    fortuneText.textContent = randomFortune.text;
+    fortuneCoupon.textContent = randomFortune.coupon;
+
+    setTimeout(() => {
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden', 'false');
+    }, 450);
+  }
+
+  function closeModal() {
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden', 'true');
+    giftBox.classList.remove('opened');
+  }
+
+  giftBox.addEventListener('click', openGift);
+  giftBox.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openGift(e);
+    }
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  anotherBtn.addEventListener('click', () => {
+    closeModal();
+    setTimeout(() => {
+      openGift();
+    }, 300);
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const textToCopy = `[🎄 크리스마스 행운 메시지]\n${fortuneTitle.textContent}\n"${fortuneText.textContent}"\n${fortuneCoupon.textContent}`;
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      showToast('행운의 메시지가 클립보드에 복사되었습니다! 💌');
+    });
+  });
+}
+
+/* ==========================================================================
+   7. WISH TREE & COMMUNITY MESSAGE WALL
+   ========================================================================== */
+function initWishWall() {
+  const form = document.getElementById('wish-form');
+  const authorInput = document.getElementById('wish-author');
+  const contentInput = document.getElementById('wish-content');
+  const charCurrent = document.getElementById('char-current');
+  const wishGrid = document.getElementById('wish-grid');
+  const wishCount = document.getElementById('wish-count');
+  const clearBtn = document.getElementById('clear-custom-wishes');
+
+  // Default seed wishes
+  const defaultWishes = [
+    {
+      id: 'seed-1',
+      author: '산타의 엘프',
+      content: '올 한 해 수고 많으셨어요! 모두에게 따뜻하고 포근한 크리스마스가 되기를 소망합니다. ✨',
+      theme: 'theme-red',
+      date: '12월 24일'
+    },
+    {
+      id: 'seed-2',
+      author: '루돌프 썰매단',
+      content: '새해에는 아프지 않고 모두 건강하게 날아오르는 멋진 한 해가 되길 빌어요! 🦌💨',
+      theme: 'theme-green',
+      date: '12월 24일'
+    },
+    {
+      id: 'seed-3',
+      author: '눈사람 올라프',
+      content: '겨울이어도 마음만큼은 항상 따뜻하게 녹아내리는 다정한 연말 보내세요! ⛄❤️',
+      theme: 'theme-frost',
+      date: '12월 25일'
+    },
+    {
+      id: 'seed-4',
+      author: '별빛 소년',
+      content: '사랑하는 가족들과 함께 맛있는 음식 먹으며 웃음꽃 가득한 성탄절을 기다립니다. 🍗🍰',
+      theme: 'theme-gold',
+      date: '12월 25일'
+    }
+  ];
+
+  function getStoredWishes() {
+    try {
+      const stored = localStorage.getItem('christmas_wishes_data');
+      return stored ? JSON.parse(stored) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveStoredWishes(wishes) {
+    try {
+      localStorage.setItem('christmas_wishes_data', JSON.stringify(wishes));
+    } catch (e) {}
+  }
+
+  function renderWishes() {
+    const customWishes = getStoredWishes();
+    const allWishes = [...customWishes, ...defaultWishes];
+
+    wishGrid.innerHTML = '';
+    wishCount.textContent = allWishes.length;
+
+    allWishes.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = `wish-card ${item.theme}`;
+      card.innerHTML = `
+        <div class="wish-pin" aria-hidden="true"></div>
+        <p class="wish-text">${escapeHtml(item.content)}</p>
+        <div class="wish-footer">
+          <span class="wish-author"><i class="fa-solid fa-user-pen"></i> ${escapeHtml(item.author)}</span>
+          <span class="wish-date">${item.date}</span>
+        </div>
+      `;
+      wishGrid.appendChild(card);
+    });
+  }
+
+  // Realtime Char Counter
+  contentInput.addEventListener('input', () => {
+    charCurrent.textContent = contentInput.value.length;
+  });
+
+  // Submit new wish
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const author = authorInput.value.trim();
+    const content = contentInput.value.trim();
+    const selectedTheme = form.querySelector('input[name="card-theme"]:checked').value;
+
+    if (!author || !content) return;
+
+    const today = new Date();
+    const dateStr = `${today.getMonth() + 1}월 ${today.getDate()}일`;
+
+    const newWish = {
+      id: 'wish-' + Date.now(),
+      author: author,
+      content: content,
+      theme: selectedTheme,
+      date: dateStr
+    };
+
+    const currentCustom = getStoredWishes();
+    currentCustom.unshift(newWish);
+    saveStoredWishes(currentCustom);
+
+    renderWishes();
+    form.reset();
+    charCurrent.textContent = '0';
+
+    playChimeTone(4);
+    triggerConfetti(window.innerWidth / 2, window.innerHeight * 0.7);
+    showToast('소원 카드가 크리스마스 트리에 예쁘게 걸렸습니다! 🎄');
+  });
+
+  // Clear custom wishes
+  clearBtn.addEventListener('click', () => {
+    if (confirm('내가 남긴 소원 카드들을 모두 정리하시겠습니까?')) {
+      localStorage.removeItem('christmas_wishes_data');
+      renderWishes();
+      showToast('소원 카드 목록이 초기화되었습니다.');
+    }
+  });
+
+  renderWishes();
+}
+
+/* ==========================================================================
+   8. CUSTOM CHRISTMAS CARD MAKER
+   ========================================================================== */
+function initCardMaker() {
+  const cardToInput = document.getElementById('card-to');
+  const cardMsgInput = document.getElementById('card-msg');
+  const cardFromInput = document.getElementById('card-from');
+
+  const previewTo = document.getElementById('preview-to');
+  const previewMsg = document.getElementById('preview-msg');
+  const previewFrom = document.getElementById('preview-from');
+  const postcard = document.getElementById('postcard-preview');
+
+  const presetBtns = document.querySelectorAll('.preset-btn');
+  const copyTextBtn = document.getElementById('copy-card-text');
+  const printBtn = document.getElementById('print-card-btn');
+
+  function updatePreview() {
+    previewTo.textContent = cardToInput.value ? `To. ${cardToInput.value}` : 'To. 소중한 당신에게';
+    previewMsg.textContent = cardMsgInput.value || '메리 크리스마스! 따뜻하고 행복한 연말 보내세요.';
+    previewFrom.textContent = cardFromInput.value ? `From. ${cardFromInput.value}` : 'From. 당신을 응원하는 이로부터';
+  }
+
+  cardToInput.addEventListener('input', updatePreview);
+  cardMsgInput.addEventListener('input', updatePreview);
+  cardFromInput.addEventListener('input', updatePreview);
+
+  // Style Preset Switching
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      presetBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const preset = btn.dataset.preset;
+      postcard.className = `postcard ${preset}`;
+    });
+  });
+
+  // Copy Card Text
+  copyTextBtn.addEventListener('click', () => {
+    const text = `🎄 [Merry Christmas Card] 🎄\n\n${previewTo.textContent}\n\n${previewMsg.textContent}\n\n${previewFrom.textContent}\n\n✨ Wishing you peace, love & joy! ✨`;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('크리스마스 카드 편지가 복사되었습니다! 메신저에 붙여넣어 보내보세요 💌');
+    });
+  });
+
+  // Print / Save as PDF
+  printBtn.addEventListener('click', () => {
+    window.print();
+  });
+}
+
+/* ==========================================================================
+   UTILITY FUNCTIONS
+   ========================================================================== */
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+
+  toast.textContent = message;
+  toast.classList.add('show');
+
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3200);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
